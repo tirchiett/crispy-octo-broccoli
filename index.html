@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vinted Bot - Design Staccato</title>
+  <!-- Collegamento al file CSS principale per la grafica (modifica styles.css per cambiare tema) -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header: modifica testo/logo qui -->
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">Vinted Bot</h1>
+      <p class="tagline">Interfaccia standalone per visualizzare i risultati del bot</p>
+    </div>
+  </header>
+
+  <!-- Main: contiene la barra di ricerca, filtri e i risultati -->
+  <main class="container main-grid">
+    <div class="main-col">
+      <!-- Search bar: input e bottone. Cambia placeholder o layout come vuoi -->
+      <div class="search-bar">
+        <input id="searchInput" class="search-input" placeholder="Cerca (es. Nike, giacca, S)..." />
+        <button id="searchBtn" class="search-button">Cerca</button>
+      </div>
+
+      <!-- Risultati: qui verranno inserite le card dinamicamente -->
+      <div id="results" class="listings-grid"></div>
+    </div>
+
+    <aside class="side-col filters">
+      <!-- Filters: brand e prezzo. Aggiungi altri controlli qui se vuoi -->
+      <div class="filter-block">
+        <label class="filter-label">Brand</label>
+        <select id="brandSelect"><option value="">Tutti</option></select>
+      </div>
+
+      <div class="filter-block">
+        <label class="filter-label">Prezzo min</label>
+        <input id="priceMin" type="number" />
+      </div>
+
+      <div class="filter-block">
+        <label class="filter-label">Prezzo max</label>
+        <input id="priceMax" type="number" />
+      </div>
+
+      <div class="filter-block">
+        <button id="applyFilters" class="search-button">Applica filtri</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Questo è un file HTML standalone. Modifica testo e stili come preferisci.</div>
+  </footer>
+
+  <!-- Script principale: contiene la logica per chiamare le API e rendere i risultati. Modifica app.js per cambiare comportamento. -->
+  <script src="app.js"></script>
+</body>
+</html>

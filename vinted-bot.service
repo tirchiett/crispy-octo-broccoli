@@ -1,0 +1,27 @@
+# Systemd unit for Vinted Bot Docker Compose
+# NOTE: edit WorkingDirectory to the absolute path of the project on the server
+# and verify the path to docker-compose (/usr/bin/docker-compose or use 'docker compose' if available).
+
+[Unit]
+Description=Vinted Bot (docker-compose)
+After=network-online.target docker.service
+Wants=docker.service
+
+[Service]
+# Type=oneshot con RemainAfterExit permette che il servizio risulti "attivo" anche se docker-compose si stacca (-d)
+Type=oneshot
+RemainAfterExit=yes
+# Modifica questa riga con il percorso assoluto della cartella del progetto sul server
+WorkingDirectory=/path/to/progetto-bot
+# Se vuoi usare un utente non-root, sostituisci User=root con l'utente desiderato
+User=root
+# Percorso a docker-compose; verifica il percorso sul server e modifica se necessario
+ExecStart=/usr/bin/docker-compose up -d --build
+ExecStop=/usr/bin/docker-compose down
+TimeoutStartSec=600
+TimeoutStopSec=600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

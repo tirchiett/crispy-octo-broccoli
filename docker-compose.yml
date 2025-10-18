@@ -1,0 +1,99 @@
+version: '3.8'
+services:
+  traefik:
+    image: traefik:v2.10
+    restart: always
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.myresolver.acme.tlschallenge=true
+      - --certificatesresolvers.myresolver.acme.email=${LETSENCRYPT_EMAIL}
+      - --certificatesresolvers.myresolver.acme.storage=/acme.json
+      - --api=true
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080" # Traefik dashboard (opzionale)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/acme.json:/acme.json
+    networks:
+      - web
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: botuser
+      POSTGRES_PASSWORD: botpass
+      POSTGRES_DB: botdb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - default
+      - web
+
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - default
+      - web
+
+  backend:
+    build: ./backend
+    restart: always
+    volumes:
+      - ./frontend_static:/app/static:ro
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://botuser:botpass@db:5432/botdb
+      - REDIS_URL=redis://redis:6379/0
+      - SCRAPE_MAX_CONCURRENCY=${SCRAPE_MAX_CONCURRENCY}
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8000:8000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend-router.rule=Host(`api.${DOMAIN}`)"
+      - "traefik.http.routers.backend-router.entrypoints=websecure"
+      - "traefik.http.routers.backend-router.tls=true"
+      - "traefik.http.routers.backend-router.tls.certresolver=myresolver"
+      - "traefik.http.services.backend-service.loadbalancer.server.port=8000"
+    networks:
+      - default
+      - web
+
+  frontend:
+    build: ./frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend-router.rule=Host(`app.${DOMAIN}`)"
+      - "traefik.http.routers.frontend-router.entrypoints=websecure"
+      - "traefik.http.routers.frontend-router.tls=true"
+      - "traefik.http.routers.frontend-router.tls.certresolver=myresolver"
+      - "traefik.http.services.frontend-service.loadbalancer.server.port=5173"
+    networks:
+      - default
+      - web
+
+volumes:
+  db_data: {}
+
+networks:
+  web:
+    external: false
+  default:
+    external: false

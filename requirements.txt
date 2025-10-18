@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+asyncpg
+httpx
+playwright
+beautifulsoup4
+pydantic
+python-dotenv
+aioredis
+rapidfuzz
+imagehash
+Pillow
+apscheduler
